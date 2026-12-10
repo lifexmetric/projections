@@ -67,7 +67,8 @@ export function chapterTitle(step: Step, rows: readonly Row[]): string {
   if (step.summary) return step.summary
   if (!rows.length) return 'Changes'
   const statuses = new Set(rows.map(row => row.status ?? 'unchanged'))
-  const shared = statuses.size === 1 ? titleVerbs[[...statuses][0]!] : undefined
+  const [only] = statuses
+  const shared = statuses.size === 1 && only !== undefined ? titleVerbs[only] : undefined
   const verb = shared ?? (step.kind ? kindVerbs[step.kind] : 'Changing')
   const names = rows.slice(0, bookTitleNames).map(nameOf)
   const more = rows.length - names.length
@@ -100,6 +101,9 @@ export function bookContents(subject: Extract<ViewSubject, {mode: 'comparison'}>
 /** How many pages a comparison's Book has: the opening page and one per step. */
 export const bookPageCount = (subject: Extract<ViewSubject, {mode: 'comparison'}>) => subject.comparison.steps.length + 1
 
+/** A page within a Book of `count` pages. */
+export const clampPage = (page: number, count: number) => Math.max(0, Math.min(count - 1, Math.round(page)))
+
 /** A change told as a passage: its sentence and, for a change to an item both sides have, its changed fields. */
 function passage(subject: ViewSubject, row: Row, rows: readonly Row[]): BookPassage {
   const sentence = describeChange(row)
@@ -120,8 +124,8 @@ export function bookPage(
   page: number,
 ): BookPage {
   const at = clampPage(page, bookPageCount(subject))
-  if (at === 0) return {type: 'opening', page: 0, lead: comparisonLead(subject, rows), contents: bookContents(subject, rows)}
-  const step = subject.comparison.steps[at - 1]!
+  const step = at === 0 ? undefined : subject.comparison.steps[at - 1]
+  if (!step) return {type: 'opening', page: 0, lead: comparisonLead(subject, rows), contents: bookContents(subject, rows)}
   const listed = stepRows(step, new Map(rows.map(row => [row.id, row])))
   return {
     type: 'chapter',
@@ -130,9 +134,6 @@ export function bookPage(
     passages: listed.map(row => passage(subject, row, allRows)),
   }
 }
-
-/** A page within a Book of `count` pages. */
-export const clampPage = (page: number, count: number) => Math.max(0, Math.min(count - 1, Math.round(page)))
 
 /**
  * Where each step ends, as presentation progress: the renderer's step ends when it declared one per step, else the
@@ -148,7 +149,7 @@ export function bookStepEnds(steps: number, stepEnds: readonly number[]): readon
 export function pageProgress(page: number, steps: number, stepEnds: readonly number[]): number {
   if (page <= 0 || steps === 0) return 0
   const ends = bookStepEnds(steps, stepEnds)
-  return ends[Math.min(page, steps) - 1]!
+  return ends[Math.min(page, steps) - 1] ?? 1
 }
 
 /**

@@ -446,7 +446,15 @@ export function ViewSwitch({
  * beside the renderer. Unlike the table and text views, which are escape hatches in Settings, the Book is a way to
  * read, so it has a place in the row; while it is shown, `ShowAsChip` marks it and returns to the renderer.
  */
-export function BookButton({view, views, onViewChange}: {view: ViewKind; views: readonly ViewKind[]; onViewChange: (view: ViewKind) => void}) {
+export function BookButton({
+  view,
+  views,
+  onViewChange,
+}: {
+  view: ViewKind
+  views: readonly ViewKind[]
+  onViewChange: (view: ViewKind) => void
+}) {
   if (view === 'book' || !views.includes('book')) return null
   const label = 'Read as a book'
   return (

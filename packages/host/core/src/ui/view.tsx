@@ -47,6 +47,13 @@ export function ProjectionView(props: ProjectionViewProps) {
   return <DefaultView projection={projection} props={props} />
 }
 
+/** Readies the stage for the Book view: the Animated mode where the renderer has it, highlighting on, at the start. */
+function openBook(p: ProjectionController) {
+  if (p.mode !== 'animated' && p.availableModes.includes('animated')) p.setMode('animated')
+  if (p.highlighting === 'animated') p.setHighlighting('on')
+  p.seek(0)
+}
+
 function DefaultView({projection: p, props}: {projection: ProjectionController; props: ProjectionViewProps}) {
   const {subject, comparing, renderer, mode} = p
   const features = props.features
@@ -57,9 +64,11 @@ function DefaultView({projection: p, props}: {projection: ProjectionController; 
   const fill = props.fill !== false
   const root = useRef<HTMLDivElement>(null)
   const {views, view, setView: chooseView} = useViewChoice(p, features, props.initialView)
-  // The Book view turns the renderer to each page's step, which the Animated mode draws: it opens in it where it can.
+  // The Book view turns the renderer to each page's step, which the Animated mode draws: it opens in it where it can, at
+  // its contents (the before revision), with each page's changes highlighted as it stands still on the page, not only
+  // while it turns.
   const setView = (next: typeof view) => {
-    if (next === 'book' && p.mode !== 'animated' && p.availableModes.includes('animated')) p.setMode('animated')
+    if (next === 'book' && view !== 'book') openBook(p)
     chooseView(next)
   }
   // The Book view reads beside the renderer: the stage stays shown in it, as in the renderer's own view.
@@ -171,9 +180,7 @@ function DefaultView({projection: p, props}: {projection: ProjectionController; 
           className={cn('ph-panel pj:relative pj:flex pj:min-h-0 pj:min-w-0 pj:flex-1', book ? 'pj:flex-row' : 'pj:flex-col')}
           onKeyDown={space}
         >
-          {book && (
-            <BookView projection={p} beforeLabel={beforeLabel} afterLabel={afterLabel} marks={marks} illustrated={illustrated} />
-          )}
+          {book && <BookView projection={p} beforeLabel={beforeLabel} afterLabel={afterLabel} marks={marks} illustrated={illustrated} />}
           {/* The stage's chrome takes focus when clicked, so Space there toggles playback like in the toolbar. */}
           {renderer && (
             <div

@@ -61,7 +61,7 @@ test('a Book has an opening page and a page per step, and pages outside it are c
 test('the opening page leads with the comparison and lists a chapter per step', () => {
   const opening = bookPage(subject, rows, rows, 0)
   assert.equal(opening.type, 'opening')
-  assert.match(opening.lead, /items are unchanged/)
+  assert.match(opening.lead, /items are unchanged/u)
   assert.deepEqual(
     opening.contents.map(chapter => [chapter.page, chapter.title, chapter.changes, chapter.kind]),
     [
@@ -76,7 +76,10 @@ test('a chapter title is the step summary, else a verb for what its changes shar
   const byId = id => rows.find(row => row.id === id)
   assert.equal(chapterTitle({changes: ['legacy'], summary: 'Given'}, [byId('legacy')]), 'Given')
   assert.equal(chapterTitle({changes: ['billing', 'invoices']}, [byId('billing'), byId('invoices')]), 'Adding Billing and Invoices')
-  assert.equal(chapterTitle({changes: ['legacy', 'billing'], kind: 'restructure'}, [byId('legacy'), byId('billing')]), 'Reshaping Legacy and Billing')
+  assert.equal(
+    chapterTitle({changes: ['legacy', 'billing'], kind: 'restructure'}, [byId('legacy'), byId('billing')]),
+    'Reshaping Legacy and Billing',
+  )
   assert.equal(chapterTitle({changes: ['legacy', 'billing']}, [byId('legacy'), byId('billing')]), 'Changing Legacy and Billing')
   // An item without a label is named by its ID, as code.
   assert.equal(chapterTitle({changes: ['x']}, [{id: 'db', label: 'db', status: 'added'}]), 'Adding `db`')
@@ -88,7 +91,7 @@ test('a chapter page tells each change, and a modified item with each changed fi
   assert.equal(page.type, 'chapter')
   assert.equal(page.chapter.title, 'Changing API')
   const [passage] = page.passages
-  assert.match(passage.sentence, /^Modified entity API/)
+  assert.match(passage.sentence, /^Modified entity API/u)
   assert.deepEqual(
     passage.fields.map(field => [field.name, field.before, field.after]),
     [

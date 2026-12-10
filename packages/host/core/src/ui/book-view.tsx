@@ -43,9 +43,15 @@ export function BookView({projection: p, beforeLabel, afterLabel, marks, illustr
     () => (comparison ? bookPage(comparison, p.visibleRows, p.rows, page) : undefined),
     [comparison, p.visibleRows, p.rows, page],
   )
-  // A new page starts at its top, as a book's does.
+  // A new page starts at its top, as a book's does. When the control that turned it went away with the old page (a
+  // contents entry, or Next on the last page), focus returns to the page, so the arrow keys go on turning it.
   useLayoutEffect(() => {
-    scroller.current?.scrollTo({top: 0})
+    const element = scroller.current
+    if (!element) return
+    element.scrollTo({top: 0})
+    const {activeElement, body} = element.ownerDocument
+    // A focused control that the turn disabled keeps focus but takes no keys, so it counts as gone too.
+    if (activeElement === null || activeElement === body || activeElement.matches(':disabled')) element.focus({preventScroll: true})
   }, [page])
   if (!comparison || !shown) return null
   const turnTo = (next: number) => p.seekProgress(pageProgress(clampPage(next, count), steps, p.stepEnds))
@@ -57,65 +63,89 @@ export function BookView({projection: p, beforeLabel, afterLabel, marks, illustr
     turnTo(page + by)
   }
   return (
-    <article
-      className={cn(
-        'ph-book pj:flex pj:min-h-0 pj:min-w-0 pj:flex-col pj:border-divider pj:bg-surface-raised pj:text-foreground',
-        illustrated ? 'pj:w-[min(30rem,45%)] pj:shrink-0 pj:border-r' : 'pj:flex-1',
-        className,
-      )}
-      data-view="book"
-      data-page={page}
-      data-pages={count}
-      aria-roledescription="book"
-      aria-label={`${p.projection.title}, page ${page + 1} of ${count}`}
-      // The page takes focus so the arrow keys turn it, as a reader turns the pages of an open book.
-      tabIndex={0}
+    // The arrow keys turn the page from any control on it (its turns, contents and passages), as a reader turns the
+    // pages of an open book: they bubble here from whichever has focus.
+    <div
+      role="presentation"
+      className={cn('ph-book-holder pj:flex pj:min-h-0 pj:min-w-0', illustrated ? 'pj:w-[min(30rem,45%)] pj:shrink-0' : 'pj:flex-1')}
       onKeyDown={onKeyDown}
     >
-      <header className="ph-book-head pj:flex pj:items-baseline pj:justify-between pj:gap-3 pj:border-b pj:border-divider pj:px-5 pj:py-2 pj:text-xs pj:text-muted-foreground">
-        <span className="pj:truncate">{p.projection.title}</span>
-        <span className="pj:shrink-0 pj:tabular-nums" aria-hidden="true">
-          {page + 1} / {count}
-        </span>
-      </header>
-      <div ref={scroller} className="ph-book-scroll pj:min-h-0 pj:flex-1 pj:overflow-auto">
-        <div className={cn('pj:flex pj:flex-col pj:gap-4 pj:px-5 pj:py-5 pj:text-sm pj:leading-relaxed', !illustrated && 'pj:mx-auto pj:max-w-[70ch]')}>
-          {shown.type === 'opening' ? (
-            <Opening
-              title={p.projection.title}
-              beforeLabel={beforeLabel}
-              afterLabel={afterLabel}
-              lead={shown.lead}
-              contents={shown.contents}
-              onTurn={turnTo}
-            />
-          ) : (
-            <Chapter
-              projection={p}
-              chapter={shown.chapter}
-              passages={shown.passages}
-              steps={steps}
-              marks={marks}
-              last={page === count - 1}
-              onTurn={turnTo}
-            />
-          )}
+      <article
+        className={cn(
+          'ph-book pj:flex pj:min-h-0 pj:min-w-0 pj:flex-1 pj:flex-col pj:border-divider pj:bg-surface-raised pj:text-foreground',
+          illustrated && 'pj:border-r',
+          className,
+        )}
+        data-view="book"
+        data-page={page}
+        data-pages={count}
+        aria-roledescription="book"
+        aria-label={`${p.projection.title}, page ${page + 1} of ${count}`}
+      >
+        <header className="ph-book-head pj:flex pj:items-baseline pj:justify-between pj:gap-3 pj:border-b pj:border-divider pj:px-5 pj:py-2 pj:text-xs pj:text-muted-foreground">
+          <span className="pj:truncate">{p.projection.title}</span>
+          <span className="pj:shrink-0 pj:tabular-nums" aria-hidden="true">
+            {page + 1} / {count}
+          </span>
+        </header>
+        <div
+          ref={scroller}
+          role="region"
+          aria-label={page === 0 ? 'Contents' : `Step ${page} of ${steps}`}
+          // A scrolling page takes focus, so the keyboard scrolls it and the arrow keys turn it from there.
+          tabIndex={0}
+          className="ph-book-scroll pj:min-h-0 pj:flex-1 pj:overflow-auto pj:focus-visible:outline-hidden pj:focus-visible:ring-2 pj:focus-visible:ring-inset pj:focus-visible:ring-ring/50"
+        >
+          <div
+            className={cn(
+              'pj:flex pj:flex-col pj:gap-4 pj:px-5 pj:py-5 pj:text-sm pj:leading-relaxed',
+              !illustrated && 'pj:mx-auto pj:max-w-[70ch]',
+            )}
+          >
+            {shown.type === 'opening' ? (
+              <Opening
+                title={p.projection.title}
+                beforeLabel={beforeLabel}
+                afterLabel={afterLabel}
+                lead={shown.lead}
+                contents={shown.contents}
+                onTurn={turnTo}
+              />
+            ) : (
+              <Chapter
+                projection={p}
+                chapter={shown.chapter}
+                passages={shown.passages}
+                steps={steps}
+                marks={marks}
+                last={page === count - 1}
+                onTurn={turnTo}
+              />
+            )}
+          </div>
         </div>
-      </div>
-      <footer className="ph-book-foot pj:flex pj:items-center pj:justify-between pj:gap-2 pj:border-t pj:border-divider pj:px-3 pj:py-2">
-        <Button type="button" variant="ghost" size="sm" disabled={page === 0} onClick={() => turnTo(page - 1)} data-book-turn="back">
-          <ChevronLeft aria-hidden="true" />
-          Previous
-        </Button>
-        <span className="pj:text-xs pj:tabular-nums pj:text-muted-foreground" role="status" aria-live="polite">
-          {page === 0 ? 'Contents' : `Step ${page} of ${steps}`}
-        </span>
-        <Button type="button" variant="ghost" size="sm" disabled={page === count - 1} onClick={() => turnTo(page + 1)} data-book-turn="next">
-          {page === 0 ? 'Start reading' : 'Next'}
-          <ChevronRight aria-hidden="true" />
-        </Button>
-      </footer>
-    </article>
+        <footer className="ph-book-foot pj:flex pj:items-center pj:justify-between pj:gap-2 pj:border-t pj:border-divider pj:px-3 pj:py-2">
+          <Button type="button" variant="ghost" size="sm" disabled={page === 0} onClick={() => turnTo(page - 1)} data-book-turn="back">
+            <ChevronLeft aria-hidden="true" />
+            Previous
+          </Button>
+          <span className="pj:text-xs pj:tabular-nums pj:text-muted-foreground" role="status" aria-live="polite">
+            {page === 0 ? 'Contents' : `Step ${page} of ${steps}`}
+          </span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            disabled={page === count - 1}
+            onClick={() => turnTo(page + 1)}
+            data-book-turn="next"
+          >
+            {page === 0 ? 'Start reading' : 'Next'}
+            <ChevronRight aria-hidden="true" />
+          </Button>
+        </footer>
+      </article>
+    </div>
   )
 }
 
@@ -222,7 +252,15 @@ function Chapter({
 }
 
 /** One change: its status, its sentence (choosing it selects the item), and each changed field, old and new. */
-function Passage({projection: p, passage, mark}: {projection: ProjectionController; passage: BookPassage; mark: AnnotationMark | undefined}) {
+function Passage({
+  projection: p,
+  passage,
+  mark,
+}: {
+  projection: ProjectionController
+  passage: BookPassage
+  mark: AnnotationMark | undefined
+}) {
   const {row, sentence, fields, moreFields} = passage
   const selected = p.selectedId === row.id
   const name = <Prose>{sentence}</Prose>

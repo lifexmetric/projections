@@ -994,9 +994,6 @@
   "packages/host/core/src/settings.ts": {
     "constants/no-bare-numbers": {
       "count": 3
-    },
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "packages/host/core/src/settings/renderer-options.ts": {
@@ -1228,7 +1225,7 @@
       "count": 2
     },
     "no-nested-ternary": {
-      "count": 2
+      "count": 1
     }
   },
   "packages/host/core/src/ui/view/host-views.tsx": {
@@ -1277,7 +1274,7 @@
       "count": 1
     },
     "no-nested-ternary": {
-      "count": 2
+      "count": 1
     }
   },
   "packages/host/inspector/browser/explore.spec.ts": {
@@ -2013,9 +2010,6 @@
     },
     "@typescript-eslint/no-unsafe-type-assertion": {
       "count": 2
-    },
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "packages/host/vscode-ui/src/view.tsx": {
