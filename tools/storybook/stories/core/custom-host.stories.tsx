@@ -134,7 +134,7 @@ function CustomHost({prepared, colorMode, mode}: {prepared: PreparedFixture; col
   const controls = viewControls(p, {view})
   const scope = scopeChoice(p)
   const play = playButton(p, 'Before', 'After')
-  const viewNames: Record<ViewKind, string> = {renderer: p.renderer?.title ?? 'Renderer', table: 'Table', text: 'Text'}
+  const viewNames: Record<ViewKind, string> = {renderer: p.renderer?.title ?? 'Renderer', table: 'Table', text: 'Text', book: 'Book'}
   const dark = colorMode === 'dark'
   return (
     <main

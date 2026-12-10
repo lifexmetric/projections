@@ -24,6 +24,7 @@ export const SideBySide: Story = {name: 'Side by side (default)', args: {initial
 export const Swipe: Story = {args: {initialMode: 'swipe'}}
 export const TableView: Story = {name: 'Table view', args: {initialView: 'table'}}
 export const TextView: Story = {name: 'Text view', args: {initialView: 'text'}}
+export const BookView: Story = {name: 'Book view', args: {initialView: 'book', initialMode: 'animated'}}
 export const SingleExtraction: Story = {name: 'Single extraction', args: {scenario: 'graph/snapshot'}}
 export const CustomComparator: Story = {name: 'Custom comparator (Wasm)', args: {scenario: 'graph/service-platform-priority'}}
 export const RendererControls: Story = {name: 'Renderer controls', args: {scenario: 'code-statistics/languages'}}

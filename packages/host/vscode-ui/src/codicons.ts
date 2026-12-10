@@ -32,6 +32,7 @@ export const uiCodicons = {
   renderer: 'graph',
   table: 'table',
   text: 'note',
+  book: 'book',
   filter: 'filter',
   filterActive: 'filter-filled',
   settings: 'settings-gear',

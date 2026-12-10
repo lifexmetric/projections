@@ -12,6 +12,8 @@ export type {ViewKind} from './blocks.js'
 export {ComparisonExplorer} from './explorer.js'
 export type {ComparisonExplorerProps, ExtractionChoice} from './explorer.js'
 export {TableView, TextView} from './views.js'
+export {BookView} from './book-view.js'
+export type {BookViewProps} from './book-view.js'
 export {SummaryBar} from './summary-bar.js'
 export {RuleViolations, VerificationFigure, VerificationPanel, ViolationList} from './verification.js'
 export {Prose} from './prose.js'
@@ -22,6 +24,7 @@ export {
   ComparatorLine,
   FilterButton,
   FullscreenButton,
+  BookButton,
   InfoButton,
   ModeSwitch,
   MoreMenu,

@@ -112,7 +112,12 @@ export function ModeSwitch({
   )
 }
 
-export const viewIcons: Record<ViewKind, string> = {renderer: uiCodicons.renderer, table: uiCodicons.table, text: uiCodicons.text}
+export const viewIcons: Record<ViewKind, string> = {
+  renderer: uiCodicons.renderer,
+  table: uiCodicons.table,
+  text: uiCodicons.text,
+  book: uiCodicons.book,
+}
 
 /**
  * The renderer, table and text tabs: VSCode Elements' `vscode-tabs`, VS Code's panel tabs (arrow keys, Home and End
@@ -191,9 +196,12 @@ export function FilterButton({projection: p, control}: {projection: ProjectionCo
 /** The control group a toolbar draws as `ZoomControls` (the kit's `graphCanvasControls`: zoom out, fit, zoom in). */
 export const zoomGroup = zoomControlGroup
 
-/** A view's name: the renderer's title ("Renderer" without one), "Table" or "Text". */
+/** The built-in views' names. */
+const builtInViewNames: Readonly<Record<Exclude<ViewKind, 'renderer'>, string>> = {table: 'Table', text: 'Text', book: 'Book'}
+
+/** A view's name: the renderer's title ("Renderer" without one), "Table", "Text" or "Book". */
 export function viewName(kind: ViewKind, rendererTitle: string | undefined) {
-  return kind === 'renderer' ? (rendererTitle ?? 'Renderer') : kind === 'table' ? 'Table' : 'Text'
+  return kind === 'renderer' ? (rendererTitle ?? 'Renderer') : builtInViewNames[kind]
 }
 
 /** How a view is shown: the renderer, or one of the built-in table and text views ("escape hatches"). */

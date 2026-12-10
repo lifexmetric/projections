@@ -6,6 +6,7 @@ export {MoreMenu, MoreSection, Toolbar, ToolbarRow} from './toolbar.js'
 export {PairPicker} from './pickers.js'
 export type {PairForm} from './pickers.js'
 export {
+  BookButton,
   modeIcons,
   ModeSwitch,
   ShowAs,

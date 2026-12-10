@@ -1,6 +1,7 @@
 import {use, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type MouseEvent} from 'react'
 import {
   Activity,
+  BookOpen,
   Sparkle,
   Check,
   ChevronDown,
@@ -183,10 +184,13 @@ export function ZoomControls({projection: p}: {projection: ProjectionController}
   )
 }
 
-export const viewIcons = {renderer: Network, table: Table2, text: FileText}
+export const viewIcons = {renderer: Network, table: Table2, text: FileText, book: BookOpen}
+
+/** The built-in views' names in the view switch. */
+const builtInViewNames: Readonly<Record<Exclude<ViewKind, 'renderer'>, string>> = {table: 'Table', text: 'Text', book: 'Book'}
 
 const viewName = (kind: ViewKind, rendererTitle: string | undefined) =>
-  kind === 'renderer' ? (rendererTitle ?? 'Renderer') : kind === 'table' ? 'Table' : 'Text'
+  kind === 'renderer' ? (rendererTitle ?? 'Renderer') : builtInViewNames[kind]
 
 /** What `SettingsMenu`'s "Show as" group offers: the shown view, the views to choose among, and how to choose one. */
 export interface ShowAsOptions {
@@ -198,7 +202,7 @@ export interface ShowAsOptions {
 }
 
 /**
- * The "Show as" radio group (arrow keys select): the renderer (by its title), Table and Text, among `views`. The
+ * The "Show as" radio group (arrow keys select): the renderer (by its title), Table, Text and Book, among `views`. The
  * prebuilt views put it at the top of Settings, so the escape-hatch table and text views take no room in the row.
  * `labelledBy` names the group by a visible label; otherwise it is named "Show as". Renders nothing with fewer than
  * two views.
@@ -434,5 +438,28 @@ export function ViewSwitch({
         )
       })}
     </div>
+  )
+}
+
+/**
+ * Opens the Book view ("Read as a book"), where it is offered and not already shown: the comparison a page per step,
+ * beside the renderer. Unlike the table and text views, which are escape hatches in Settings, the Book is a way to
+ * read, so it has a place in the row; while it is shown, `ShowAsChip` marks it and returns to the renderer.
+ */
+export function BookButton({view, views, onViewChange}: {view: ViewKind; views: readonly ViewKind[]; onViewChange: (view: ViewKind) => void}) {
+  if (view === 'book' || !views.includes('book')) return null
+  const label = 'Read as a book'
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon-sm"
+      className="ph-book-button pj:shrink-0 pj:text-muted-foreground pj:hover:text-foreground"
+      aria-label={label}
+      title={label}
+      onClick={() => onViewChange('book')}
+    >
+      <BookOpen />
+    </Button>
   )
 }
