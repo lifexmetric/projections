@@ -19,7 +19,7 @@ export interface ViewChoice {
  * resolves, or one is chosen), its view is shown.
  */
 export function useViewChoice(
-  projection: Pick<ProjectionController, 'renderer'>,
+  projection: Pick<ProjectionController, 'renderer' | 'comparing'>,
   features?: ProjectionFeatures,
   initialView?: ViewKind,
 ): ViewChoice {

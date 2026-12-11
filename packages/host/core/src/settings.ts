@@ -16,7 +16,7 @@ export interface SettingsFeatures {
 }
 
 /** The presentations "Show as" chooses among. */
-export type SettingsView = 'renderer' | 'table' | 'text'
+export type SettingsView = 'renderer' | 'table' | 'text' | 'book'
 
 /** "Show as": the shown view, the views to choose among (two or more) and how to choose one. */
 export interface SettingsShowAs {
@@ -102,8 +102,11 @@ export const highlightingChoices: readonly {value: Highlighting; label: string}[
   {value: 'off', label: 'Off'},
 ]
 
+/** The built-in views' names in "Show as". */
+const builtInViewNames: Readonly<Record<Exclude<SettingsView, 'renderer'>, string>> = {table: 'Table', text: 'Text', book: 'Book'}
+
 const viewLabel = (view: SettingsView, rendererTitle: string | undefined) =>
-  view === 'renderer' ? (rendererTitle ?? 'Renderer') : view === 'table' ? 'Table' : 'Text'
+  view === 'renderer' ? (rendererTitle ?? 'Renderer') : builtInViewNames[view]
 
 const on = (features: SettingsFeatures | undefined, name: keyof SettingsFeatures) => features?.[name] !== false
 

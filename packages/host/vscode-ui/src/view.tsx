@@ -53,7 +53,8 @@ function VscodeView({
   kind: string
 }) {
   const {subject, comparing, renderer, mode} = p
-  const features = props.features ?? {}
+  // The VS Code UI doesn't draw the default UI's Book view yet, so it never offers it.
+  const features = {...props.features, book: false}
   const on = featureOn(features)
   const {views, view, setView, recoverView} = useViewChoice(p, features, props.initialView)
   const controls = viewControls(p, {features, view, ...(props.playbackInViews ? {playbackInViews: props.playbackInViews} : {})})

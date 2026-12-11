@@ -13,8 +13,8 @@ import {
 import {fixture, fixtures, fixturesOf, prepareFixture, type Fixture, type PreparedFixture} from './fixtures.js'
 import {loadRuntime, type Runtime} from './runtime.js'
 
-/** A view a story opens on: the renderer's, or the host's built-in table or text view. */
-export type ViewKind = 'renderer' | 'table' | 'text'
+/** A view a story opens on: the renderer's, the host's built-in table or text view, or the Book view. */
+export type ViewKind = 'renderer' | 'table' | 'text' | 'book'
 
 /** Arguments every explorer and view story takes. */
 export interface ScenarioArgs {
@@ -49,7 +49,7 @@ export const scenarioArgTypes = (options: readonly Fixture[] = fixtures) =>
       description:
         "Initial comparison mode; a renderer that doesn't support it opens in its default (diff when supported, else side by side)",
     },
-    initialView: {control: 'inline-radio', options: ['renderer', 'table', 'text']},
+    initialView: {control: 'inline-radio', options: ['renderer', 'table', 'text', 'book']},
     annotations: {control: 'boolean'},
     details: {control: 'boolean'},
   }) as const

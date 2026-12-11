@@ -6,6 +6,7 @@ import {UpdatingChip} from './updating-chip.js'
 import {stageUtility, useUtilityPlayback} from './view/utility.js'
 import {StageFoot} from './view/stage-foot.js'
 import {HostViews} from './view/host-views.js'
+import {BookView} from './book-view.js'
 import {DetailCard} from './detail-card.js'
 import {ComparatorLine, featureOn, spaceTogglesPlayback, type ProjectionFeatures} from './blocks.js'
 import {useViewChoice} from '../view-choice.js'
@@ -46,6 +47,13 @@ export function ProjectionView(props: ProjectionViewProps) {
   return <DefaultView projection={projection} props={props} />
 }
 
+/** Readies the stage for the Book view: the Animated mode where the renderer has it, highlighting on, at the start. */
+function openBook(p: ProjectionController) {
+  if (p.mode !== 'animated' && p.availableModes.includes('animated')) p.setMode('animated')
+  if (p.highlighting === 'animated') p.setHighlighting('on')
+  p.seek(0)
+}
+
 function DefaultView({projection: p, props}: {projection: ProjectionController; props: ProjectionViewProps}) {
   const {subject, comparing, renderer, mode} = p
   const features = props.features
@@ -55,7 +63,17 @@ function DefaultView({projection: p, props}: {projection: ProjectionController; 
   const afterLabel = props.afterLabel ?? 'After'
   const fill = props.fill !== false
   const root = useRef<HTMLDivElement>(null)
-  const {views, view, setView} = useViewChoice(p, features, props.initialView)
+  const {views, view, setView: chooseView} = useViewChoice(p, features, props.initialView)
+  // The Book view turns the renderer to each page's step, which the Animated mode draws: it opens in it where it can, at
+  // its contents (the before revision), with each page's changes highlighted as it stands still on the page, not only
+  // while it turns.
+  const setView = (next: typeof view) => {
+    if (next === 'book' && view !== 'book') openBook(p)
+    chooseView(next)
+  }
+  // The Book view reads beside the renderer: the stage stays shown in it, as in the renderer's own view.
+  const book = view === 'book' && comparing
+  const illustrated = view === 'renderer' || (book && Boolean(renderer))
   const active = viewLabel(p, view)
   const controls = viewControls(p, {features, view, ...(props.playbackInViews ? {playbackInViews: props.playbackInViews} : {})})
   const showPlayback = controls.playback
@@ -159,25 +177,26 @@ function DefaultView({projection: p, props}: {projection: ProjectionController; 
         <div
           ref={panel}
           role="presentation"
-          className="ph-panel pj:relative pj:flex pj:min-h-0 pj:min-w-0 pj:flex-1 pj:flex-col"
+          className={cn('ph-panel pj:relative pj:flex pj:min-h-0 pj:min-w-0 pj:flex-1', book ? 'pj:flex-row' : 'pj:flex-col')}
           onKeyDown={space}
         >
+          {book && <BookView projection={p} beforeLabel={beforeLabel} afterLabel={afterLabel} marks={marks} illustrated={illustrated} />}
           {/* The stage's chrome takes focus when clicked, so Space there toggles playback like in the toolbar. */}
           {renderer && (
             <div
               className="ph-stage-box pj:flex pj:min-h-0 pj:min-w-0 pj:flex-1 pj:flex-col pj:focus-visible:outline-hidden"
-              hidden={view !== 'renderer'}
+              hidden={!illustrated}
               {...(space ? {tabIndex: -1} : {})}
             >
               <ProjectionStage
                 projection={p}
-                hidden={view !== 'renderer'}
+                hidden={!illustrated}
                 labels={{before: beforeLabel, after: afterLabel}}
                 fill={fill}
                 paneLabels={paneLabels}
                 legend={false}
                 foot={<StageFoot projection={p} summary={on('summary')} legend scope={on('changesOnly')} />}
-                utility={view === 'renderer' ? stageUtility(props.utility, floating) : undefined}
+                utility={illustrated ? stageUtility(props.utility, floating) : undefined}
                 renderStatus={pane => (
                   <RendererPaneStatus
                     pane={pane}
@@ -192,7 +211,7 @@ function DefaultView({projection: p, props}: {projection: ProjectionController; 
               />
             </div>
           )}
-          {view !== 'renderer' && (
+          {(view === 'table' || view === 'text') && (
             <HostViews
               projection={p}
               view={view}
@@ -205,7 +224,7 @@ function DefaultView({projection: p, props}: {projection: ProjectionController; 
             />
           )}
         </div>
-        <UpdatingChip projection={p} running={props.running} rendererShown={view === 'renderer'} />
+        <UpdatingChip projection={p} running={props.running} rendererShown={illustrated} />
         {props.details !== 'none' && (
           <DetailCard
             projection={p}

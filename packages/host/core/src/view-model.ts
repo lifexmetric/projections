@@ -8,8 +8,11 @@ import type {ProjectionController} from './projection/types.js'
 import {nothingHiddenTitle} from './scope.js'
 import {zoomControlGroup} from './settings.js'
 
-/** A presentation of the projection: the renderer's, or the host's built-in table or text view. */
-export type ViewKind = 'renderer' | 'table' | 'text'
+/**
+ * A presentation of the projection: the renderer's, the host's built-in table or text view, or (comparing) the Book
+ * view, which reads the comparison like a book, a page per step beside the renderer turned to that step.
+ */
+export type ViewKind = 'renderer' | 'table' | 'text' | 'book'
 
 /** Which controls and views a host UI offers. Every feature defaults on. */
 export interface ProjectionFeatures {
@@ -35,6 +38,8 @@ export interface ProjectionFeatures {
   table?: boolean
   /** The built-in text view. */
   text?: boolean
+  /** The Book view of a comparison: a page per step, read in order, beside the renderer turned to that step. */
+  book?: boolean
   /** About this projection. */
   info?: boolean
   /** Full screen. */
@@ -74,13 +79,17 @@ export function rendererLabel(projection: Pick<ProjectionController, 'renderer'>
 
 /**
  * The views a host offers, in order: the renderer's when there is one, then the table and text views the features
- * keep. Never empty: with neither a renderer nor a built-in view, the table.
+ * keep, then, comparing, the Book view. Never empty: with neither a renderer nor a built-in view, the table.
  */
-export function offeredViews(projection: Pick<ProjectionController, 'renderer'>, features?: ProjectionFeatures): ViewKind[] {
+export function offeredViews(
+  projection: Pick<ProjectionController, 'renderer'> & Partial<Pick<ProjectionController, 'comparing'>>,
+  features?: ProjectionFeatures,
+): ViewKind[] {
   const views: ViewKind[] = [
     ...(projection.renderer ? ['renderer' as const] : []),
     ...(featureOn(features, 'table') ? ['table' as const] : []),
     ...(featureOn(features, 'text') ? ['text' as const] : []),
+    ...(projection.comparing === true && featureOn(features, 'book') ? ['book' as const] : []),
   ]
   return views.length ? views : ['table']
 }
@@ -93,9 +102,18 @@ export const shownView = (views: readonly ViewKind[], chosen: ViewKind | undefin
 export const recoveryView = (views: readonly ViewKind[]): 'table' | 'text' | undefined =>
   views.includes('table') ? 'table' : views.includes('text') ? 'text' : undefined
 
+/** The built-in views' names, for assistive technology and About. */
+const builtInViewLabels: Readonly<Record<Exclude<ViewKind, 'renderer'>, string>> = {
+  table: 'Built-in table view',
+  text: 'Built-in text view',
+  book: 'Built-in Book view',
+}
+
 /** What a view is, for assistive technology and About: the renderer's label, or the built-in view's name. */
-export const viewLabel = (projection: Pick<ProjectionController, 'renderer'>, view: ViewKind): string =>
-  view === 'renderer' && projection.renderer ? rendererLabel(projection) : view === 'table' ? 'Built-in table view' : 'Built-in text view'
+export function viewLabel(projection: Pick<ProjectionController, 'renderer'>, view: ViewKind): string {
+  if (view === 'renderer') return projection.renderer ? rendererLabel(projection) : builtInViewLabels.text
+  return builtInViewLabels[view]
+}
 
 /** The options of `viewControls`: the host's features, the view shown, and the defaults a host may change. */
 export interface ViewControlsOptions {

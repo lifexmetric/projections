@@ -182,3 +182,15 @@ export const utilityBarCompactBelow = 440
 
 /** How many items a view's list shows at first, and how many more each "Show more" adds. */
 export const viewListPageSize = 100
+
+// book.ts
+
+/** How many changed fields a Book page lists under one change before counting the rest ("and 3 more fields"). */
+export const bookFieldsPerChange = 6
+/** How many item names a chapter title made from a step's changes lists before counting the rest ("and 2 more"). */
+export const bookTitleNames = 2
+/**
+ * How far below a step's end, as presentation progress, playback may stand and still count as that step's page: a
+ * seek lands on the step end through rounding, so an exact comparison would open the next page.
+ */
+export const bookPageEpsilon = 1e-6

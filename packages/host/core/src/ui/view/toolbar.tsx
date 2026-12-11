@@ -2,6 +2,7 @@ import {useRef, useState, type KeyboardEventHandler, type RefObject} from 'react
 import type {ProjectionController} from '../../projection.js'
 import type {ComparisonMode} from '../../modes.js'
 import {
+  BookButton,
   FilterButton,
   FullscreenButton,
   InfoButton,
@@ -151,6 +152,7 @@ export function ViewToolbar({
         </>
       )}
       {chip}
+      <BookButton view={view} views={views} onViewChange={setView} />
       {showZoom && !inMore('zoom') && <ZoomControls projection={p} />}
       <div className="pj:flex pj:items-center pj:gap-0.5">
         {on('search') && !inMore('filter') && (

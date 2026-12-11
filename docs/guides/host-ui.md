@@ -62,15 +62,37 @@ The toolbar is organized into three regions from start to end:
 
 Table and text views act as escape hatches inside Settings so the toolbar stays
 uncluttered, while still serving as automatic fallbacks if a renderer is missing
-or crashes. The play button calls `togglePlayback()`: pausing if playing,
-otherwise playing in `nextDirection` (forward from Before, backward from After,
-or continuing the last playback/step/seek direction), labeled "Play forward",
-"Play backward" (mirrored icon), or "Pause". With Loop enabled, it starts and
-stops back-and-forth playback; under reduced motion, it jumps straight to the
-opposite endpoint ("Show <after label>" / "Show <before label>"). Pressing
-**Space** toggles playback whenever focus is on the toolbar or stage chrome
-(clicking their background focuses them), except inside text inputs or controls
-that already handle Space.
+or crashes.
+
+### The Book view
+
+A comparison can also be read like a book. **Read as a book** (the open-book
+button in the toolbar, or **Book** under Settings' "Show as") opens the Book
+view: a reading column beside the renderer, one page per step. The opening page
+says what changed (`comparisonLead`) and lists the contents, a chapter per step
+titled by the comparator's step summary, or else by a title made from the step's
+changes ("Adding `billing` and 2 more"). Each page after it tells one step: a
+passage per change, with its status, its sentence (`describeChange`) and, for a
+modified item, each changed field's old and new value.
+
+The page is never state of its own. It is the step playback stands on
+(`progressPage`), and turning a page (**Previous** and **Next**, the contents,
+or the arrow and Page Up/Down keys while the page has focus) seeks playback to
+that step's end (`pageProgress`). So the renderer beside the page always shows
+the same moment, and pressing play turns the pages. Opening the Book switches to
+the Animated mode where the renderer supports it. Choosing a passage selects its
+item, and pointing at one highlights it in the renderer. The page model
+(`bookPage`, `bookContents`, `chapterTitle`) is headless, in the core, so other
+host UIs can draw the same pages. Turn it off with `features: {book: false}`.
+The VS Code UI doesn't offer it yet. The play button calls `togglePlayback()`:
+pausing if playing, otherwise playing in `nextDirection` (forward from Before,
+backward from After, or continuing the last playback/step/seek direction),
+labeled "Play forward", "Play backward" (mirrored icon), or "Pause". With Loop
+enabled, it starts and stops back-and-forth playback; under reduced motion, it
+jumps straight to the opposite endpoint ("Show <after label>" / "Show
+<before label>"). Pressing **Space** toggles playback whenever focus is on the
+toolbar or stage chrome (clicking their background focuses them), except inside
+text inputs or controls that already handle Space.
 
 ### The toolbar
 
